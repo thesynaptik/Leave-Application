@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة المدير</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="login"><main class="narrow"><div class="card" style="margin-top:12vh">
+  <h2>تسجيل دخول المديرين</h2>
+  <form id="lf"><label>اسم المستخدم</label><input name="username" required autocomplete="username">
+  <label>كلمة المرور</label><input name="password" type="password" required autocomplete="current-password">
+  <div style="margin-top:14px"><button style="width:100%">تسجيل الدخول</button></div><div id="lm" class="msg err" hidden></div></form>
+</div></main></div>
+
+<div id="app" hidden>
+<header class="top"><h1>لوحة إدارة الإجازات</h1><div><span id="who"></span> <button class="gh" id="out" style="color:#fff;border-color:#fff4">تسجيل الخروج</button></div></header>
+<main>
+  <div class="tabs" id="tabs"></div>
+
+  <section id="s-req">
+    <div class="stats" id="stats"></div>
+    <div class="card"><div class="row">
+      <div><label>بحث (الاسم / الرحلة / الهاتف / رقم الطلب)</label><input id="q"></div>
+      <div><label>الحالة</label><select id="st"><option value="">الكل</option><option value="approved">معتمد</option><option value="rejected">غير معتمد</option></select></div>
+      <div><label>تاريخ الطلب من</label><input id="fr" type="date"></div>
+      <div><label>تاريخ الطلب إلى</label><input id="to" type="date"></div>
+      <div><label>تاريخ الرحلة من</label><input id="tf" type="date"></div>
+      <div><label>تاريخ الرحلة إلى</label><input id="tt" type="date"></div>
+      <button id="go">بحث</button><button class="gh" id="xl">تصدير إلى Excel</button>
+    </div></div>
+    <div class="card"><div class="wrap"><table><thead><tr><th>رقم الطلب</th><th>الاسم</th><th>الرحلة</th><th>الهاتف</th><th>تاريخ الرحلة</th><th>المدة</th><th>تاريخ الطلب</th><th>الحالة</th><th>صاحب القرار</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="pager"><button class="gh" id="pv">السابق</button><span id="pg" class="muted"></span><button class="gh" id="nx">التالي</button></div></div>
+  </section>
+
+  <section id="s-cap" hidden>
+    <div class="card"><h2>العدد الافتراضي لكل يوم رحلة</h2>
+      <div class="row"><div><input id="lim" type="number" min="0"></div><button id="sl">حفظ</button></div>
+      <p class="muted">يُقبل تلقائيًا أول عدد من الطلبات بحسب ترتيب التقديم لكل تاريخ رحلة، ويُرفض ما بعده تلقائيًا.</p><div id="limm" class="msg" hidden></div></div>
+    <div class="card"><h2>تخصيص عدد ليوم محدد</h2>
+      <div class="row"><div><label>تاريخ الرحلة</label><input id="cd" type="date"></div><div><label>العدد المسموح</label><input id="cn" type="number" min="0"></div><button id="sc">حفظ</button></div>
+      <div id="cm" class="msg" hidden></div></div>
+    <div class="card"><h2>الأيام القادمة</h2><div class="wrap"><table><thead><tr><th>تاريخ الرحلة</th><th>المعتمد</th><th>غير المعتمد</th><th>العدد المسموح</th><th>النوع</th><th></th></tr></thead><tbody id="capRows"></tbody></table></div></div>
+  </section>
+
+  <section id="s-adm" hidden>
+    <div class="card"><h2>إضافة مدير جديد</h2><form id="af" class="row">
+      <div><label>اسم المستخدم</label><input name="username" required></div>
+      <div><label>كلمة مرور مؤقتة (8 أحرف على الأقل)</label><input name="password" type="text" required minlength="8"></div>
+      <button>إنشاء</button></form><div id="am" class="msg" hidden></div>
+      <p class="muted">سيُطلب من المدير الجديد تغيير كلمة المرور عند أول تسجيل دخول.</p></div>
+    <div class="card"><div class="wrap"><table><thead><tr><th>اسم المستخدم</th><th>الحالة</th><th>أنشأه</th><th>تاريخ الإنشاء</th><th></th></tr></thead><tbody id="admRows"></tbody></table></div></div>
+  </section>
+
+  <section id="s-log" hidden><div class="card"><div class="wrap"><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>المرجع</th><th>التفاصيل</th></tr></thead><tbody id="logRows"></tbody></table></div>
+    <div class="pager"><button class="gh" id="lpv">السابق</button><span id="lpg" class="muted"></span><button class="gh" id="lnx">التالي</button></div></div></section>
+
+  <section id="s-set" hidden>
+    <div class="card"><h2>تغيير كلمة المرور</h2><form id="pf" class="row">
+      <div><label>كلمة المرور الحالية</label><input name="o" type="password" required></div><div><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input name="n" type="password" required minlength="8"></div><button>تغيير</button></form><div id="pm" class="msg" hidden></div></div>
+  </section>
+</main></div>
+
+<dialog id="dlg"><div id="dbody"></div><form method="dialog" style="margin-top:12px"><button class="gh">إغلاق</button></form></dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k==='class')e.className=a[k];else if(k.startsWith('on'))e[k]=a[k];else e.setAttribute(k,a[k])}c.flat().forEach(x=>e.append(x instanceof Node?x:document.createTextNode(x??'')));return e};
+const LBL={pending:'قيد المراجعة',approved:'معتمد',rejected:'غير معتمد'};
+const ACT={submit:'تقديم طلب',auto_approve:'اعتماد تلقائي',auto_reject:'رفض تلقائي',approve:'اعتماد',reject:'عدم اعتماد',edit:'تعديل بيانات',login:'تسجيل دخول',logout:'تسجيل خروج',login_failed:'محاولة دخول فاشلة',create_admin:'إنشاء مدير',deactivate_admin:'إيقاف مدير',activate_admin:'تفعيل مدير',reset_password:'إعادة تعيين كلمة المرور',change_password:'تغيير كلمة المرور',set_limit:'تغيير العدد الافتراضي',set_capacity:'تخصيص عدد ليوم',reset_capacity:'إلغاء تخصيص يوم',export_xlsx:'تصدير Excel'};
+const who=x=>!x?'—':x==='SYSTEM'?'النظام (تلقائي)':x;
+const fdt=x=>x?new Date(x).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'}):'';
+async function api(p,m='GET',b){
+  const r=await fetch('/api/admin'+p,{method:m,headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined,credentials:'same-origin'});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&p!=='/login'){showLogin();throw new Error(j.error)}
+  if(!r.ok){const e=new Error(j.error||'حدث خطأ');e.needsForce=j.needsForce;throw e}return j}
+function note(el,t,ok){el.hidden=false;el.className='msg '+(ok?'good':'err');el.textContent=t}
+function showLogin(){$('#app').hidden=true;$('#login').hidden=false}
+
+$('#lf').onsubmit=async e=>{e.preventDefault();try{await api('/login','POST',Object.fromEntries(new FormData(e.target)));e.target.reset();boot()}catch(x){note($('#lm'),x.message)}};
+$('#out').onclick=async()=>{try{await api('/logout','POST',{})}catch{}showLogin()};
+
+let page=1,lpage=1,me;
+const TABS=[['req','الطلبات والأرشيف'],['cap','العدد المسموح لكل يوم'],['adm','المديرون'],['log','سجل النشاط'],['set','الحساب']];
+function tab(k){TABS.forEach(([x])=>{$('#s-'+x).hidden=x!==k});[...$('#tabs').children].forEach((b,i)=>b.className=TABS[i][0]===k?'on':'');
+  if(k==='req'){stats();load()}if(k==='cap')cap();if(k==='adm')admins();if(k==='log')logs()}
+async function boot(){
+  try{me=await api('/me')}catch{return showLogin()}
+  $('#login').hidden=true;$('#app').hidden=false;$('#who').textContent='المستخدم: '+me.username;
+  $('#tabs').replaceChildren(...TABS.map(([k,t])=>h('button',{onclick:()=>tab(k)},t)));
+  if(me.mustChange){tab('set');note($('#pm'),'يجب تغيير كلمة المرور قبل المتابعة.',false);[...$('#tabs').children].forEach((b,i)=>{if(i<TABS.length-1)b.disabled=true})}else tab('req')}
+
+async function stats(){const s=await api('/stats');
+  $('#stats').replaceChildren(...[['إجمالي الطلبات',s.total],['المعتمدة',s.approved],['غير المعتمدة',s.rejected],['العدد الافتراضي لكل يوم',s.limit]].map(([l,v])=>h('div',{class:'stat'},h('b',{},v),h('span',{},l))))}
+const qs=()=>new URLSearchParams({q:$('#q').value,status:$('#st').value,from:$('#fr').value,to:$('#to').value,tripFrom:$('#tf').value,tripTo:$('#tt').value});
+async function load(){const p=qs();p.set('page',page);const r=await api('/requests?'+p);
+  $('#rows').replaceChildren(...r.rows.map(x=>h('tr',{},h('td',{},x.ref),h('td',{},x.name),h('td',{},x.trip),h('td',{},x.phone),h('td',{},x.trip_date),h('td',{},x.days+' يوم'),h('td',{},x.request_date),
+    h('td',{},h('span',{class:'tag '+x.status},LBL[x.status]||x.status)),h('td',{},who(x.decided_by)),h('td',{},h('button',{class:'gh',onclick:()=>detail(x)},'التفاصيل والتعديل')))));
+  if(!r.rows.length)$('#rows').replaceChildren(h('tr',{},h('td',{colspan:10,class:'muted'},'لا توجد نتائج مطابقة.')));
+  $('#pg').textContent=`صفحة ${r.page} من ${r.pages} — إجمالي ${r.total} طلب`;$('#pv').disabled=page<=1;$('#nx').disabled=page>=r.pages}
+$('#go').onclick=()=>{page=1;load()};$('#q').onkeydown=e=>{if(e.key==='Enter'){page=1;load()}};
+$('#pv').onclick=()=>{page--;load()};$('#nx').onclick=()=>{page++;load()};
+$('#xl').onclick=()=>{location.href='/api/admin/export.xlsx?'+qs()};
+
+async function detail(x){
+  const hist=await api('/requests/'+x.id+'/history');
+  const f={name:h('input',{value:x.name,maxlength:80}),trip:h('input',{value:x.trip,maxlength:80}),phone:h('input',{value:x.phone,maxlength:20}),trip_date:h('input',{type:'date',value:x.trip_date}),days:h('input',{type:'number',min:1,max:365,value:x.days}),
+    status:h('select',{},h('option',{value:'approved'},'معتمد'),h('option',{value:'rejected'},'غير معتمد')),note:h('textarea',{rows:2,maxlength:300})};
+  f.status.value=x.status;f.note.value=x.note||'';
+  const err=h('div',{class:'msg err',hidden:''});
+  const save=async force=>{try{const b={force};for(const k in f)b[k]=f[k].value;await api('/requests/'+x.id,'POST',b);$('#dlg').close();stats();load()}
+    catch(e){if(e.needsForce){if(confirm(e.message))save(true)}else note(err,e.message)}};
+  const fld=(l,el)=>[h('label',{},l),el];
+  $('#dbody').replaceChildren(h('h2',{},'الطلب رقم '+x.ref),
+    h('p',{class:'muted'},`تاريخ التقديم: ${x.request_date} — صاحب القرار: ${who(x.decided_by)}${x.decided_at?' ('+fdt(x.decided_at)+')':''}`),
+    ...fld('الاسم',f.name),...fld('الرحلة',f.trip),...fld('رقم الهاتف',f.phone),...fld('تاريخ الرحلة',f.trip_date),...fld('مدة الإجازة (بالأيام)',f.days),...fld('الحالة',f.status),...fld('ملاحظات',f.note),
+    h('div',{class:'row',style:'margin-top:12px'},h('button',{onclick:()=>save(false)},'حفظ التعديلات')),err,
+    h('h2',{style:'margin-top:16px'},'سجل الطلب'),...hist.map(e=>h('div',{class:'muted'},`${fdt(e.at)} — ${who(e.actor)} — ${ACT[e.action]||e.action}${e.details?' ('+e.details+')':''}`)));
+  $('#dlg').showModal()}
+
+async function cap(){const r=await api('/capacity');$('#lim').value=r.defaultLimit;
+  $('#capRows').replaceChildren(...r.rows.map(x=>h('tr',{},h('td',{},x.trip_date),h('td',{},x.approved),h('td',{},x.rejected),h('td',{},x.capacity),h('td',{},x.custom?'مخصص':'افتراضي'),
+    h('td',{},x.custom?h('button',{class:'gh',onclick:async()=>{await api('/capacity/reset','POST',{trip_date:x.trip_date});cap()}},'إلغاء التخصيص'):''))));
+  if(!r.rows.length)$('#capRows').replaceChildren(h('tr',{},h('td',{colspan:6,class:'muted'},'لا توجد أيام قادمة عليها طلبات أو تخصيصات.')))}
+$('#sl').onclick=async()=>{try{await api('/limit','POST',{limit:Number($('#lim').value)});note($('#limm'),'تم حفظ العدد الافتراضي.',true);cap()}catch(x){note($('#limm'),x.message)}};
+$('#sc').onclick=async()=>{try{await api('/capacity','POST',{trip_date:$('#cd').value,capacity:Number($('#cn').value)});note($('#cm'),'تم حفظ العدد المخصص لليوم.',true);cap()}catch(x){note($('#cm'),x.message)}};
+
+async function admins(){const r=await api('/admins');
+  $('#admRows').replaceChildren(...r.map(a=>h('tr',{},h('td',{},a.username),h('td',{},a.active?'مفعّل':'موقوف'),h('td',{},who(a.created_by)),h('td',{},fdt(a.created_at)),
+    h('td',{},h('div',{class:'row'},
+      a.username!==me.username?h('button',{class:'gh',onclick:async()=>{await api('/admins/'+a.id+'/active','POST',{active:!a.active}).catch(e=>alert(e.message));admins()}},a.active?'إيقاف':'تفعيل'):'',
+      h('button',{class:'gh',onclick:async()=>{const p=prompt('أدخل كلمة مرور مؤقتة جديدة (8 أحرف على الأقل):');if(p)await api('/admins/'+a.id+'/reset','POST',{password:p}).then(()=>alert('تمت إعادة تعيين كلمة المرور.'),e=>alert(e.message))}},'إعادة تعيين كلمة المرور'))))))}
+$('#af').onsubmit=async e=>{e.preventDefault();try{await api('/admins','POST',Object.fromEntries(new FormData(e.target)));e.target.reset();note($('#am'),'تم إنشاء المدير بنجاح.',true);admins()}catch(x){note($('#am'),x.message)}};
+
+async function logs(){const r=await api('/audit?page='+lpage);
+  $('#logRows').replaceChildren(...r.rows.map(l=>h('tr',{},h('td',{},fdt(l.at)),h('td',{},who(l.actor)),h('td',{},ACT[l.action]||l.action),h('td',{},l.target||''),h('td',{style:'white-space:normal'},l.details||''))));
+  $('#lpg').textContent=`صفحة ${r.page} من ${r.pages}`;$('#lpv').disabled=lpage<=1;$('#lnx').disabled=lpage>=r.pages}
+$('#lpv').onclick=()=>{lpage--;logs()};$('#lnx').onclick=()=>{lpage++;logs()};
+
+$('#pf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('/change-password','POST',{oldPassword:f.get('o'),newPassword:f.get('n')});e.target.reset();note($('#pm'),'تم تغيير كلمة المرور.',true);if(me.mustChange)boot()}catch(x){note($('#pm'),x.message)}};
+boot();
+</script>
+</body></html>

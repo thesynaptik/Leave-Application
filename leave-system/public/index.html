@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلب إجازة</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><h1>نظام طلبات الإجازات</h1></header>
+<main class="narrow">
+  <div class="card" id="formCard">
+    <h2>تقديم طلب إجازة</h2>
+    <form id="f" autocomplete="off">
+      <label>الاسم بالكامل</label><input name="name" required maxlength="80">
+      <label>الرحلة</label><input name="trip" required maxlength="80">
+      <label>رقم الهاتف</label><input name="phone" type="tel" inputmode="tel" required maxlength="20" pattern="[0-9+\s\-]{8,20}">
+      <label>تاريخ الرحلة</label><input name="tripDate" type="date" required>
+      <label>مدة الإجازة (بالأيام)</label><input name="days" type="number" min="1" max="365" required>
+      <label>تاريخ اليوم</label><input id="today" readonly>
+      <div style="margin-top:14px"><button id="send" style="width:100%">إرسال الطلب</button></div>
+      <div id="m" class="msg err" hidden></div>
+    </form>
+  </div>
+  <div class="card" id="done" hidden>
+    <h2 id="doneTitle"></h2>
+    <p id="doneText"></p>
+    <p>رقم الطلب: <b id="ref" style="font-size:20px"></b></p>
+    <p class="muted">يرجى الاحتفاظ برقم الطلب مع رقم الهاتف لمتابعة حالة الطلب لاحقًا.</p>
+    <button class="gh" onclick="location.reload()">تقديم طلب جديد</button>
+  </div>
+  <div class="card">
+    <h2>متابعة حالة طلب</h2>
+    <form id="t">
+      <label>رقم الطلب</label><input name="ref" placeholder="LV-2026-00001" required>
+      <label>رقم الهاتف</label><input name="phone" type="tel" required>
+      <div style="margin-top:12px"><button class="gh">عرض الحالة</button></div>
+      <div id="tm" class="msg" hidden></div>
+    </form>
+  </div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const LBL={pending:'قيد المراجعة',approved:'معتمد',rejected:'غير معتمد'};
+const d=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+$('#today').value=d; $('[name=tripDate]').min=d;
+function say(el,t,cls){el.hidden=false;el.className='msg '+(cls||'');el.textContent=t}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'حدث خطأ غير متوقع');return j}
+$('#f').onsubmit=async e=>{e.preventDefault();$('#send').disabled=true;
+  try{const b=Object.fromEntries(new FormData(e.target));b.days=Number(b.days);
+    const j=await post('/api/requests',b);
+    $('#formCard').hidden=true;$('#done').hidden=false;$('#ref').textContent=j.ref;
+    const ok=j.status==='approved';
+    $('#doneTitle').textContent=ok?'تم اعتماد طلب الإجازة':'تعذّر اعتماد طلب الإجازة';
+    $('#doneText').textContent=ok?'تم قبول طلبك في التاريخ المطلوب.':'نعتذر، اكتمل العدد المسموح به من الإجازات في تاريخ الرحلة المطلوب.';
+  }catch(x){say($('#m'),x.message,'err');$('#send').disabled=false}};
+$('#t').onsubmit=async e=>{e.preventDefault();
+  try{const r=await post('/api/track',Object.fromEntries(new FormData(e.target)));
+    say($('#tm'),`${r.name} — ${r.trip} — تاريخ الرحلة ${r.trip_date} — الحالة: ${LBL[r.status]||r.status}${r.note?' — '+r.note:''}`,r.status==='approved'?'good':r.status==='rejected'?'err':'');
+  }catch(x){say($('#tm'),x.message,'err')}};
+</script>
+</body></html>
